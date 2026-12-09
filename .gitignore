@@ -1,2 +1,4 @@
 .DS_Store
 *.pdf
+pyodide/payload.js
+THT 2026/

@@ -1,18 +1,21 @@
-/* Giao diện soạn đề, làm bài và chấm. Mỗi test tối đa 2 giây. */
+/* Giao diện soạn đề và chấm Python. Mỗi test tối đa 2 giây. */
 (function () {
   const TEST_MS = 2000;
+  const HIST = "soan-de-a1-da-dung-v1";
+  const THEME = "soan-de-a1-theme";
   const $ = (id) => document.getElementById(id);
   let exam = null;
   let pyText = [];
-  let sb3Buf = [];
-  let sb3Name = [];
-  let lang = [];
   let stopFlag = false;
   let grading = false;
   let pyWorker = null;
   let pyReady = null;
   let pySeq = 0;
   let pyFinish = null;
+  let memUsed = [];
+
+  const moonSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg>';
+  const sunSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path fill="currentColor" d="M11 2h2v3h-2zm0 17h2v3h-2zM2 11h3v2H2zm17 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM18.4 4.2l1.4 1.4-2.1 2.1-1.4-1.4zM6.3 16.3l1.4 1.4-2.1 2.1-1.4-1.4z"/></svg>';
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
@@ -38,14 +41,62 @@
     if (res.status === "error") return res.error || "Lỗi";
     return "";
   }
+  function loadUsed() {
+    try {
+      const raw = localStorage.getItem(HIST);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) return arr.filter((x) => typeof x === "string");
+    } catch (e) { /* trình duyệt chặn lưu */ }
+    return memUsed.slice();
+  }
+  function saveUsed(list) {
+    memUsed = list.slice();
+    try { localStorage.setItem(HIST, JSON.stringify(memUsed)); } catch (e) { /* giữ trong phiên */ }
+    paintUsed();
+  }
+  function paintUsed() {
+    const all = SoanDe.tatCaId();
+    const have = new Set(all);
+    const n = loadUsed().filter((id) => have.has(id)).length;
+    $("usedLine").textContent = "Đã dùng " + n + "/" + all.length + " bài";
+  }
+  function remember(ids) {
+    const cur = loadUsed().filter((id) => ids.indexOf(id) < 0).concat(ids);
+    saveUsed(cur);
+  }
+  function storyHtml(story) {
+    if (Array.isArray(story)) return story.map((t) => `<p>${esc(t)}</p>`).join("");
+    return `<p>${esc(story || "")}</p>`;
+  }
+
+  function paintTheme() {
+    const toi = document.documentElement.getAttribute("data-theme") === "toi";
+    const btn = $("themeBtn");
+    btn.innerHTML = (toi ? sunSvg : moonSvg) + (toi ? "Sáng" : "Tối");
+    btn.setAttribute("aria-label", toi ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối");
+  }
+  function toggleTheme() {
+    const toi = document.documentElement.getAttribute("data-theme") === "toi";
+    const next = toi ? "sang" : "toi";
+    if (next === "toi") document.documentElement.setAttribute("data-theme", "toi");
+    else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem(THEME, next); } catch (e) { /* giữ trong phiên */ }
+    paintTheme();
+  }
 
   function fillSelects() {
-    $("diff").innerHTML = SoanDe.fe.map((d) => `<option value="${d.id}">${esc(d.label)} — ${esc(d.hint)}</option>`).join("");
+    $("diff").innerHTML = SoanDe.fe.map((d) => `<option value="${d.id}">${esc(d.label)}</option>`).join("");
     $("khung").innerHTML = SoanDe.pe.map((d) => `<option value="${d.id}">${esc(d.label)} · ${d.minutes} phút</option>`).join("");
     $("khung").value = "thanhpho";
+    const dangs = [`<option value="">Cả đề 4 bài</option>`].concat(
+      SoanDe.cats.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`)
+    );
+    $("dang").innerHTML = dangs.join("");
+    paintUsed();
   }
   function syncStale() {
-    const stale = exam && ($("diff").value !== exam.diff || $("khung").value !== exam.khung);
+    const dang = $("dang").value;
+    const stale = exam && ($("diff").value !== exam.diff || $("khung").value !== exam.khung || dang !== (exam.dang || ""));
     $("stale").hidden = !stale;
   }
   function newSeed() {
@@ -92,33 +143,27 @@
   function render() {
     const diffName = (SoanDe.fe.find((d) => d.id === exam.diff) || {}).label || exam.diff;
     const khung = SoanDe.pe.find((d) => d.id === exam.khung) || {};
+    const dangName = exam.dang ? (SoanDe.catOf(exam.dang).label) : "Cả đề 4 bài";
     $("meta").innerHTML = [
       `<span class="chip">Mã đề ${esc(exam.id)}</span>`,
       `<span class="chip soft">${esc(diffName)}</span>`,
+      `<span class="chip soft">${esc(dangName)}</span>`,
       `<span class="chip soft">${esc(khung.label || "")} · ${exam.minutes} phút</span>`,
       `<span class="chip soft">Tổng ${SoanDe.T(exam.total)} điểm</span>`
     ].join("");
     $("overview").innerHTML = exam.problems.map((p) =>
-      `<tr><td>Bài ${p.index}</td><td>${esc(p.title)}</td><td>${esc(p.fileStem)}.*</td><td>2 giây</td><td>${SoanDe.T(p.points)}</td></tr>`
+      `<tr><td>Bài ${p.index}</td><td>${esc(p.title)}</td><td>${esc(p.catLabel)}</td><td>${esc(p.levelLabel)}</td><td>${esc(p.fileStem)}.PY</td><td>2 giây</td><td>${SoanDe.T(p.points)}</td></tr>`
     ).join("");
     $("cards").innerHTML = exam.problems.map((p) =>
-      `<article class="ocard"><b>Bài ${p.index}. ${esc(p.title)}</b><div>Tệp ${esc(p.fileStem)}.* · 2 giây · ${SoanDe.T(p.points)} điểm</div></article>`
+      `<article class="ocard"><b>Bài ${p.index}. ${esc(p.title)} (${esc(p.fileStem)}.PY)</b><div>${esc(p.catLabel)} · ${esc(p.levelLabel)} · 2 giây · ${SoanDe.T(p.points)} điểm</div></article>`
     ).join("");
     $("overviewPanel").hidden = false;
+    $("emptyHint").hidden = true;
     $("problems").innerHTML = exam.problems.map((p, i) => problemHtml(p, i)).join("");
     exam.problems.forEach((p, i) => bindProblem(p, i));
     syncStale();
   }
 
-  function limitNote(p) {
-    if (!exam || exam.diff !== "nc") return "";
-    const note = {
-      capSo: "Với N cỡ 10^12, Scratch làm tròn số nên có thể mất điểm ở subtest cuối. Bài đó nên làm và chấm bằng Python.",
-      haiTich: "Khi tích lớn hơn 9 007 199 254 740 992, Scratch không giữ đủ chữ số. Subtest cuối nên làm bằng Python.",
-      denLed: "Khi số đèn m × n rất lớn, Scratch không tính đủ chính xác. Subtest cuối nên làm bằng Python."
-    }[p.family];
-    return note ? `<p class="subline">${esc(note)}</p>` : "";
-  }
   function problemHtml(p, i) {
     const samples = (p.samples || []).map((s, n) => `
       <div class="example">
@@ -127,57 +172,49 @@
         <pre>${esc(s.input)}</pre>
         <div><b>Kết quả</b></div>
         <pre>${esc(s.output)}</pre>
-        <div>${esc(s.explain || "")}</div>
+        <div class="explain"><b>Giải thích.</b> ${esc(s.explain || "")}</div>
       </div>`).join("");
     const subs = (p.subtasks || []).map((st) =>
       `<div class="subline"><b>${esc(st.label)}</b> · ${st.percent}% số điểm · ${esc(st.note)} · ${st.tests.length} test</div>`
     ).join("");
-    const blocks = (p.scratch || []).map((b) => `<div class="block ${esc(b.k)}">${esc(b.t)}</div>`).join("");
+    const gioi = (p.constraints || [])[0] || "";
+    const rang = (p.constraints || [])[1] || p.rangBuoc || "";
     return `
       <article class="panel problem" id="bai-${i}">
-        <h3>Bài ${p.index}. ${esc(p.title)} <span style="font-weight:600;color:#526074">(${SoanDe.T(p.points)} điểm)</span></h3>
-        <div class="story">${(p.story || []).map((t) => `<p>${esc(t)}</p>`).join("")}</div>
+        <div class="headrow">
+          <h3>Bài ${p.index}. ${esc(p.title)} (${esc(p.fileStem)}.PY)</h3>
+          <span class="chip">${esc(p.levelLabel)}</span>
+          <span class="chip soft">${esc(p.catLabel)}</span>
+          <span class="chip soft">${SoanDe.T(p.points)} điểm</span>
+        </div>
+        <div class="story">${storyHtml(p.story)}</div>
+        <div class="yeu"><h4>Yêu cầu</h4><div>${esc(p.yeuCau || "")}</div></div>
         <div class="spec">
           <div><h4>Dữ liệu vào</h4><div>${esc(p.inputSpec || "")}</div></div>
           <div><h4>Kết quả</h4><div>${esc(p.outputSpec || "")}</div></div>
         </div>
-        ${(p.constraints || []).map((c) => `<div class="subline">${esc(c)}</div>`).join("")}
+        <div class="subline"><b>Giới hạn.</b> ${esc(gioi)}</div>
+        <div class="subline"><b>Ràng buộc.</b> ${esc(rang)}</div>
         ${samples}
         ${subs}
-        <div class="tabs noprint">
-          <button class="tab on" type="button" data-lang="py" data-i="${i}">Python</button>
-          <button class="tab" type="button" data-lang="sb" data-i="${i}">Scratch</button>
-        </div>
-        <div data-pane="py" data-i="${i}">
-          <div class="codebox">
-            <pre class="gutter" data-gutter="${i}">1</pre>
-            <div class="codewrap">
-              <pre class="paint" data-paint="${i}"></pre>
-              <textarea data-code="${i}" spellcheck="false" aria-label="Mã Python bài ${p.index}"></textarea>
-            </div>
+        <div class="codebox">
+          <pre class="gutter" data-gutter="${i}">1</pre>
+          <div class="codewrap">
+            <pre class="paint" data-paint="${i}"></pre>
+            <textarea data-code="${i}" spellcheck="false" aria-label="Mã Python bài ${p.index}"></textarea>
           </div>
-        </div>
-        <div data-pane="sb" data-i="${i}" hidden>
-          <label class="filebtn fileline">Tải file .sb3
-            <input data-file="${i}" type="file" accept=".sb3,application/octet-stream" hidden>
-          </label>
-          <div class="fileline" data-fname="${i}">Chưa có file Scratch. Khối “hỏi và chờ” nhận dữ liệu vào, khối “nói” ghi kết quả.</div>
         </div>
         <div class="rowbtns noprint">
           <button class="btn secondary" type="button" data-act="try" data-i="${i}">Chạy thử</button>
           <button class="btn" type="button" data-act="sub" data-i="${i}">Chấm subtest</button>
           <button class="btn ghost" type="button" data-act="ans" data-i="${i}">Xem đáp án</button>
-          <button class="btn ghost" type="button" data-act="sb3" data-i="${i}">Tải đáp án .sb3</button>
         </div>
         <div class="result" data-result="${i}"></div>
         <div class="answer" data-answer="${i}">
-          <h4>Cách làm</h4>
+          <h4>Gợi ý cho giáo viên</h4>
           <p>${esc(p.idea || "")}</p>
-          <h4>Python</h4>
-          <pre class="mono">${esc(p.python || "")}</pre>
-          <h4>Scratch — bắt đầu bằng khối “Khi bấm cờ xanh”</h4>
-          <div class="blocks">${blocks}</div>
-          ${limitNote(p)}
+          <h4>Đáp án Python</h4>
+          <pre class="mono">${esc((p.dapAn && p.dapAn.python) || p.python || "")}</pre>
         </div>
       </article>`;
   }
@@ -205,37 +242,29 @@
       paintEl.scrollTop = ta.scrollTop;
       paintEl.scrollLeft = ta.scrollLeft;
     });
-    document.querySelectorAll(`.tab[data-i="${i}"]`).forEach((btn) => {
-      btn.addEventListener("click", () => {
-        lang[i] = btn.dataset.lang;
-        document.querySelectorAll(`.tab[data-i="${i}"]`).forEach((b) => b.classList.toggle("on", b === btn));
-        document.querySelector(`[data-pane="py"][data-i="${i}"]`).hidden = lang[i] !== "py";
-        document.querySelector(`[data-pane="sb"][data-i="${i}"]`).hidden = lang[i] !== "sb";
-        clearGrade(i);
-      });
-    });
-    document.querySelector(`[data-file="${i}"]`).addEventListener("change", async (ev) => {
-      const file = ev.target.files && ev.target.files[0];
-      if (!file) return;
-      sb3Buf[i] = await file.arrayBuffer();
-      sb3Name[i] = file.name;
-      document.querySelector(`[data-fname="${i}"]`).textContent = "Đã chọn " + file.name;
-      clearGrade(i);
-    });
     document.querySelectorAll(`[data-act][data-i="${i}"]`).forEach((btn) => {
       btn.addEventListener("click", () => onAction(btn.dataset.act, i));
     });
-    lang[i] = lang[i] || "py";
   }
 
   function createExam() {
     const seed = newSeed();
-    exam = SoanDe.He({ seed: seed, diff: $("diff").value, khung: $("khung").value });
+    try {
+      exam = SoanDe.He({
+        seed: seed,
+        diff: $("diff").value,
+        khung: $("khung").value,
+        dang: $("dang").value,
+        used: loadUsed()
+      });
+    } catch (e) {
+      window.alert(e.message || "Chưa tạo được đề");
+      return;
+    }
+    remember(exam.usedIds);
     pyText = exam.problems.map((p) => p.starter || "");
-    sb3Buf = exam.problems.map(() => null);
-    sb3Name = exam.problems.map(() => "");
-    lang = exam.problems.map(() => "py");
     render();
+    $("overviewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function b64ToBuf(b64) {
@@ -244,33 +273,49 @@
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out.buffer;
   }
+  function loadPayload() {
+    if (globalThis.SOAN_PYODIDE_PAYLOAD) return Promise.resolve(globalThis.SOAN_PYODIDE_PAYLOAD);
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "pyodide/payload.js";
+      s.onload = () => {
+        if (globalThis.SOAN_PYODIDE_PAYLOAD) resolve(globalThis.SOAN_PYODIDE_PAYLOAD);
+        else reject(new Error("Không đọc được Pyodide."));
+      };
+      s.onerror = () => reject(new Error("Không tải được thư mục pyodide. Hãy giữ thư mục pyodide cạnh file HTML."));
+      document.head.appendChild(s);
+    });
+  }
   function ensurePy() {
     if (pyReady) return pyReady;
     pyReady = new Promise((resolve, reject) => {
-      const embed = globalThis.SOAN_EMBED;
-      const url = embed
-        ? URL.createObjectURL(new Blob([embed.workerSource], { type: "text/javascript" }))
-        : "pyodide/worker.js";
-      pyWorker = new Worker(url);
-      const timer = setTimeout(() => reject(new Error("Không tải được Pyodide.")), 60000);
-      pyWorker.onmessage = (ev) => {
-        const msg = ev.data || {};
-        if (msg.type === "ready") { clearTimeout(timer); resolve(); }
-        if (msg.type === "boot-error") { clearTimeout(timer); reject(new Error(msg.error || "Pyodide")); }
-        if (msg.type === "result" && pyFinish) pyFinish(msg);
-      };
-      const mount = { type: "mount" };
-      if (embed) {
-        mount.pyodideText = embed.pyodideJs;
-        mount.asmText = embed.asmJs;
-        mount.indexURL = "https://pyodide.local/";
-        mount.lockText = embed.lockText;
-        mount.fetchMap = {
-          "pyodide.asm.wasm": b64ToBuf(embed.wasmB64),
-          "python_stdlib.zip": b64ToBuf(embed.stdlibB64)
+      const start = (embed) => {
+        const url = embed
+          ? URL.createObjectURL(new Blob([embed.workerSource], { type: "text/javascript" }))
+          : "pyodide/worker.js";
+        pyWorker = new Worker(url);
+        const timer = setTimeout(() => reject(new Error("Không tải được Pyodide.")), 60000);
+        pyWorker.onmessage = (ev) => {
+          const msg = ev.data || {};
+          if (msg.type === "ready") { clearTimeout(timer); resolve(); }
+          if (msg.type === "boot-error") { clearTimeout(timer); reject(new Error(msg.error || "Pyodide")); }
+          if (msg.type === "result" && pyFinish) pyFinish(msg);
         };
-      }
-      pyWorker.postMessage(mount);
+        const mount = { type: "mount" };
+        if (embed) {
+          mount.pyodideText = embed.pyodideJs;
+          mount.asmText = embed.asmJs;
+          mount.indexURL = "https://pyodide.local/";
+          mount.lockText = embed.lockText;
+          mount.fetchMap = {
+            "pyodide.asm.wasm": b64ToBuf(embed.wasmB64),
+            "python_stdlib.zip": b64ToBuf(embed.stdlibB64)
+          };
+        }
+        pyWorker.postMessage(mount);
+      };
+      if (globalThis.SOAN_EMBED || location.protocol !== "file:") start(globalThis.SOAN_EMBED || null);
+      else loadPayload().then(start).catch(reject);
     }).catch((err) => {
       pyWorker = null;
       pyReady = null;
@@ -309,11 +354,6 @@
   }
   async function runOne(i, input) {
     if (stopFlag) return { status: "stop", output: "" };
-    const p = exam.problems[i];
-    if ((lang[i] || "py") === "sb") {
-      if (!sb3Buf[i]) return { status: "error", output: "", error: "Hãy tải file .sb3 trước khi chấm." };
-      return SoanScratch.run(sb3Buf[i], input, TEST_MS, () => stopFlag);
-    }
     return runPy(pyText[i] || "", input);
   }
 
@@ -321,7 +361,7 @@
     const body = rows.map((r) => {
       const mark = r.ok ? `<span class="ok">Đúng</span>` : `<span class="no">Sai</span>`;
       const extra = r.note ? ` · ${esc(r.note)}` : "";
-      return `<div>${esc(r.name)}: ${mark}${extra}</div>`;
+      return `<div class="line">${esc(r.name)}: ${mark}${extra}</div>`;
     }).join("");
     return body + (tail || "");
   }
@@ -359,7 +399,10 @@
     clearGrade(i);
     const box = document.querySelector(`[data-result="${i}"]`);
     box.dataset.graded = "0";
-    box.innerHTML = rowsHtml(rows, "<div>Chạy thử không ghi nhãn đã chấm.</div>");
+    const dung = rows.filter((r) => r.ok).length;
+    const pct = rows.length ? Math.round(dung * 100 / rows.length) : 0;
+    const tone = pct === 100 ? "ok" : pct === 0 ? "no" : "mid";
+    box.innerHTML = `<div class="bar ${tone}"><span style="width:${pct}%"></span></div>` + rowsHtml(rows, "<div>Chạy thử không ghi nhãn đã chấm.</div>");
     grading = false;
     setBusy("");
   }
@@ -387,11 +430,14 @@
       total += pts;
       return `<div><b>${esc(st.label)}</b>: ${correct}/${mine.length} · ${SoanDe.T(pts)} điểm</div>`;
     }).join("");
+    const dung = rows.filter((r) => r.ok).length;
+    const pct = rows.length ? Math.round(dung * 100 / rows.length) : 0;
+    const tone = pct === 100 ? "ok" : pct === 0 ? "no" : "mid";
     const box = document.querySelector(`[data-result="${i}"]`);
     box.dataset.graded = mark ? "1" : "0";
-    box.innerHTML = rowsHtml(rows, parts + `<div><b>Điểm bài ${p.index}: ${SoanDe.T(total)} / ${SoanDe.T(p.points)}</b></div>`);
+    box.innerHTML = `<div class="bar ${tone}"><span style="width:${pct}%"></span></div>` + rowsHtml(rows, parts + `<div><b>Điểm bài ${p.index}: ${SoanDe.T(total)} / ${SoanDe.T(p.points)}</b></div>`);
     if (mark) {
-      const h = document.querySelector(`#bai-${i} h3`);
+      const h = document.querySelector(`#bai-${i} .headrow`);
       let badge = h.querySelector("[data-badge]");
       if (!badge) {
         badge = document.createElement("span");
@@ -399,7 +445,7 @@
         badge.dataset.badge = String(i);
         h.appendChild(badge);
       }
-      badge.textContent = "Đã chấm";
+      badge.textContent = dung + "/" + rows.length + " đúng";
     }
     return total;
   }
@@ -428,23 +474,13 @@
     const open = box.classList.toggle("show");
     document.querySelector(`[data-act="ans"][data-i="${i}"]`).textContent = open ? "Ẩn đáp án" : "Xem đáp án";
   }
-  function onSb3(i) {
-    try {
-      const bytes = SoanScratch.project(exam.problems[i]);
-      saveFile(exam.problems[i].fileStem + "-dapan.sb3", bytes, "application/octet-stream");
-    } catch (err) {
-      const box = document.querySelector(`[data-result="${i}"]`);
-      box.innerHTML = `<div class="no">Chưa xuất được đáp án Scratch: ${esc(err.message)}</div>`;
-    }
-  }
   function onAction(act, i) {
     if (act === "try") onTry(i);
     else if (act === "sub") onSub(i);
     else if (act === "ans") onAnswer(i);
-    else if (act === "sb3") onSb3(i);
   }
   function downloadWord() {
-    if (!exam) return;
+    if (!exam || !globalThis.SoanDocx) return;
     const bytes = SoanDocx.build(exam);
     saveFile("De-" + exam.id + ".docx", bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
   }
@@ -464,25 +500,31 @@
     });
     saveFile("Bo-test-" + exam.id + ".zip", SoanZip.zip(files, new Date()), "application/zip");
   }
+  function clearHist() {
+    if (!window.confirm("Xóa lịch sử các bài đã ra?")) return;
+    saveUsed([]);
+  }
 
   function boot() {
     fillSelects();
+    paintTheme();
     $("diff").addEventListener("change", syncStale);
     $("khung").addEventListener("change", syncStale);
+    $("dang").addEventListener("change", syncStale);
     $("newBtn").addEventListener("click", createExam);
     $("gradeAll").addEventListener("click", onAll);
     $("stopBtn").addEventListener("click", stopNow);
     $("wordBtn").addEventListener("click", downloadWord);
     $("pdfBtn").addEventListener("click", () => window.print());
     $("zipBtn").addEventListener("click", downloadZip);
+    $("clearHist").addEventListener("click", clearHist);
+    $("themeBtn").addEventListener("click", toggleTheme);
     $("startBtn").addEventListener("click", () => $("splash").classList.add("hide"));
-    if (globalThis.SOAN_EMBED && $("offlineLink")) $("offlineLink").hidden = true;
+    if ((globalThis.SOAN_EMBED || globalThis.SOAN_PACKED) && $("offlineLink")) $("offlineLink").hidden = true;
     globalThis.SOAN_APP = {
       createExam: createExam,
       TEST_MS: TEST_MS,
-      getExam: function () { return exam; },
-      setLang: function (i, value) { lang[i] = value; },
-      setSb3: function (i, buf) { sb3Buf[i] = buf; lang[i] = "sb"; }
+      getExam: function () { return exam; }
     };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
