@@ -5573,3 +5573,1137 @@ SoanDe.dangKyBai({
   choAm: false
 });
 
+SoanDe.dangKyBai({
+  id: "lonhoncuoi",
+  cat: "sohoc",
+  level: "de",
+  rank: 13,
+  title: "LỚN HƠN CHỮ CUỐI",
+  tep: "LONCUOI",
+  story: "Chiều thứ sáu, tiệm bánh gần trường đông hơn thường lệ. My cùng lớp 5/1 đang đếm chữ số lớn hơn chữ số cuối. Chữ số cuối đứng ở hàng đơn vị, nên thầy ngồi xuống cạnh bàn đầu và đọc lại quy tắc bằng giọng chậm để từng số trong bài được nghe cho thật rõ ràng. Giữ chữ số hàng đơn vị rồi đếm các chữ số bên trái nào lớn, cho đủ, thật kỹ, lần nữa, cho rõ ràng. Ví dụ số 3142 có chữ cuối 2 hai chữ 4 và 3 đều. Hãy tính số chữ số bên trái lớn hơn chữ số cuối.",
+  yeuCau: "Đếm có bao nhiêu chữ số của n, trừ chữ số cuối, lớn hơn chữ số cuối.",
+  inputSpec: "Dòng duy nhất ghi số nguyên n — số tự nhiên cần xét (10 ≤ n ≤ 999999).",
+  outputSpec: "In ra một số nguyên là kết quả cần tìm.",
+  gioiHan: "10 ≤ n ≤ 999999.",
+  rangBuoc: "Có 40% số test ứng với 10 ≤ n ≤ 999; 60% số test còn lại ứng với 10 ≤ n ≤ 999999.",
+  kieu: "so",
+  subs: [
+    { percent: 40, note: "10 ≤ n ≤ 999", limit: {"nmin": 10, "nmax": 999} },
+    { percent: 60, note: "10 ≤ n ≤ 999999", limit: {"nmin": 10, "nmax": 999999} }
+  ],
+  examples: [
+    { input: "3142\n", output: "2", explain: "Dữ liệu vào là 3142. Làm đúng quy tắc với dữ liệu đã cho thì được 2. Kết quả cần in là 2." },
+    { input: "5826\n", output: "1", explain: "Dữ liệu vào là 5826. Làm đúng quy tắc với dữ liệu đã cho thì được 1. Kết quả cần in là 1." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax);
+},
+  format: function (obj) {
+  return String(obj.n);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10)
+  };
+},
+  solve: function(o) {
+  let n = o.n;
+  let cuoi = 0;
+  let dem = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    cuoi = ((n)%(10));
+    dem = 0;
+    n = Math.floor((n)/(10));
+    while ((n>0)) {
+      if ((((n)%(10))>cuoi)) {
+        dem = ((dem)+(1));
+      }
+      n = Math.floor((n)/(10));
+    }
+    return dem;
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin }, { n: limit.nmax }];
+},
+  dapAn: { python: "def solve(n):\n    cuoi = n % 10\n    dem = 0\n    n = n // 10\n    while n > 0:\n        if n % 10 > cuoi:\n            dem = dem + 1\n        n = n // 10\n    return dem\n\nn = int(input())\nprint(solve(n))" },
+  starter: "def solve(n):\n    return 0\n\nn = int(input())\nprint(solve(n))",
+  idea: "So từng chữ bên trái với chữ hàng đơn vị.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "tangchu",
+  cat: "sohoc",
+  level: "de",
+  rank: 14,
+  title: "TĂNG MỖI CHỮ",
+  tep: "TANGCHU",
+  story: "Nhân dịp ngày Nhà giáo Việt Nam, lớp 5/2 nhận một việc ở bưu điện nhỏ. Bạn Tuấn xung phong tăng mỗi chữ số thêm một đơn vị. Chữ số 9 giữ nguyên vì không còn, và thầy chỉ tay lên bảng từng ý một rồi mới gật đầu cho cả lớp được làm tiếp. Xét từng chữ số chữ nhỏ hơn 9 thì tăng thêm 1 chữ 9 giữ, cho đủ, thật kỹ, lần nữa, cho rõ ràng, theo đúng thứ tự, và không bỏ sót ý. Ví dụ số 3142 đổi thành 4253. Các bạn cần tìm số mới sau khi tăng từng chữ số.",
+  yeuCau: "Tăng mỗi chữ số của n thêm 1. Chữ số 9 giữ nguyên. Ghép lại thành một số.",
+  inputSpec: "Dòng duy nhất ghi số nguyên n — số tự nhiên cần xét (10 ≤ n ≤ 999999).",
+  outputSpec: "In ra một số nguyên là kết quả cần tìm.",
+  gioiHan: "10 ≤ n ≤ 999999.",
+  rangBuoc: "Có 40% số test ứng với 10 ≤ n ≤ 999; 60% số test còn lại ứng với 10 ≤ n ≤ 999999.",
+  kieu: "so",
+  subs: [
+    { percent: 40, note: "10 ≤ n ≤ 999", limit: {"nmin": 10, "nmax": 999} },
+    { percent: 60, note: "10 ≤ n ≤ 999999", limit: {"nmin": 10, "nmax": 999999} }
+  ],
+  examples: [
+    { input: "3142\n", output: "4253", explain: "Dữ liệu vào là 3142. Làm đúng quy tắc với dữ liệu đã cho thì được 4253. Kết quả cần in là 4253." },
+    { input: "5826\n", output: "6937", explain: "Dữ liệu vào là 5826. Làm đúng quy tắc với dữ liệu đã cho thì được 6937. Kết quả cần in là 6937." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax);
+},
+  format: function (obj) {
+  return String(obj.n);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10)
+  };
+},
+  solve: function(o) {
+  let n = o.n;
+  let m = 0;
+  let p = 0;
+  let d = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    m = 0;
+    p = 1;
+    while ((n>0)) {
+      d = ((n)%(10));
+      if ((d<9)) {
+        d = ((d)+(1));
+      }
+      m = ((m)+(((d)*(p))));
+      p = ((p)*(10));
+      n = Math.floor((n)/(10));
+    }
+    return m;
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin }, { n: limit.nmax }];
+},
+  dapAn: { python: "def solve(n):\n    m = 0\n    p = 1\n    while n > 0:\n        d = n % 10\n        if d < 9:\n            d = d + 1\n        m = m + d * p\n        p = p * 10\n        n = n // 10\n    return m\n\nn = int(input())\nprint(solve(n))" },
+  starter: "def solve(n):\n    return 0\n\nn = int(input())\nprint(solve(n))",
+  idea: "Cộng 1 vào từng chữ khác 9 rồi ghép.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "haipt",
+  cat: "sohoc",
+  level: "de",
+  rank: 15,
+  title: "HAI PHÍA SỐ NĂM",
+  tep: "HAIPT",
+  story: "Sáng nay phòng y tế học đường thoang thoảng mùi giấy mới. An mở vở, cùng lớp 5/3 đếm chữ lớn hơn 5 và chữ nhỏ. Chữ số 5 không thuộc về phía nào, và cô hỏi lại vài bạn ở cuối lớp để chắc rằng quy tắc đã được nghe đủ và rõ. Đếm riêng chữ số lớn hơn 5 và chữ số nhỏ hơn 5 bỏ qua, cho đủ, thật kỹ, lần nữa, cho rõ ràng. Ví dụ số 5826 có hai chữ lớn hơn 5 và một chữ nhỏ. Cô nhờ cả lớp xác định số chữ lớn hơn 5 và số chữ nhỏ hơn 5.",
+  yeuCau: "Đếm số chữ số lớn hơn 5 và số chữ số nhỏ hơn 5. Chữ số 5 không tính. In hai số đếm trên một dòng.",
+  inputSpec: "Dòng duy nhất ghi số nguyên n — số tự nhiên cần xét (10 ≤ n ≤ 999999).",
+  outputSpec: "In ra hai số trên một dòng: số chữ lớn hơn 5 rồi số chữ nhỏ hơn 5.",
+  gioiHan: "10 ≤ n ≤ 999999.",
+  rangBuoc: "Có 40% số test ứng với 10 ≤ n ≤ 999; 60% số test còn lại ứng với 10 ≤ n ≤ 999999.",
+  kieu: "nhieu",
+  subs: [
+    { percent: 40, note: "10 ≤ n ≤ 999", limit: {"nmin": 10, "nmax": 999} },
+    { percent: 60, note: "10 ≤ n ≤ 999999", limit: {"nmin": 10, "nmax": 999999} }
+  ],
+  examples: [
+    { input: "5826\n", output: "2 1", explain: "Dữ liệu vào là 5826. Làm đúng quy tắc với dữ liệu đã cho thì được 2 1. Kết quả cần in là 2 1." },
+    { input: "7381\n", output: "2 2", explain: "Dữ liệu vào là 7381. Làm đúng quy tắc với dữ liệu đã cho thì được 2 2. Kết quả cần in là 2 2." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax);
+},
+  format: function (obj) {
+  return String(obj.n);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10)
+  };
+},
+  solve: function(o) {
+  let n = o.n;
+  let lon = 0;
+  let be = 0;
+  let d = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    lon = 0;
+    be = 0;
+    while ((n>0)) {
+      d = ((n)%(10));
+      if ((d>5)) {
+        lon = ((lon)+(1));
+      }
+      if ((d<5)) {
+        be = ((be)+(1));
+      }
+      n = Math.floor((n)/(10));
+    }
+    return [lon,be];
+  }
+  const __r = __chay();
+  return __r.join(" ");
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin }, { n: limit.nmax }];
+},
+  dapAn: { python: "def solve(n):\n    lon = 0\n    be = 0\n    while n > 0:\n        d = n % 10\n        if d > 5:\n            lon = lon + 1\n        if d < 5:\n            be = be + 1\n        n = n // 10\n    return (lon, be)\n\nn = int(input())\nket = solve(n)\nprint(*ket)" },
+  starter: "def solve(n):\n    return [0]\n\nn = int(input())\nket = solve(n)\nprint(*ket)",
+  idea: "Một lượt đếm hai phía của chữ 5.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "chutang",
+  cat: "sohoc",
+  level: "tb",
+  rank: 13,
+  title: "CHỮ TĂNG DẦN",
+  tep: "TANGCHUS",
+  story: "Cô giáo kéo bảng ở vườn rau của lớp và gọi Chi. tổ trực nhật im lặng để nghe cách xem các chữ số có tăng nghiêm ngặt. Đọc các chữ từ trái sang phải, nên cô yêu cầu mỗi bạn nói lại một ý chính bằng lời của chính mình. So từng chữ với chữ đứng ngay trước nó gặp chữ không lớn hơn, cho đủ, thật kỹ, lần nữa, cho rõ ràng, theo đúng thứ tự. Ví dụ số 139 có 1 rồi 3 rồi 9 nên in YES. In ra YES nếu các chữ số tăng nghiêm ngặt từ trái sang phải, NO nếu không.",
+  yeuCau: "Cho biết các chữ số của n, đọc từ trái sang phải, có tăng nghiêm ngặt hay không.",
+  inputSpec: "Dòng duy nhất ghi số nguyên n — số tự nhiên cần xét (10 ≤ n ≤ 999999).",
+  outputSpec: "In ra YES nếu đúng như yêu cầu, in ra NO nếu không đúng.",
+  gioiHan: "10 ≤ n ≤ 999999.",
+  rangBuoc: "Có 40% số test ứng với 10 ≤ n ≤ 9999; 60% số test còn lại ứng với 10 ≤ n ≤ 999999.",
+  kieu: "yn",
+  subs: [
+    { percent: 40, note: "10 ≤ n ≤ 9999", limit: {"nmin": 10, "nmax": 9999} },
+    { percent: 60, note: "10 ≤ n ≤ 999999", limit: {"nmin": 10, "nmax": 999999} }
+  ],
+  examples: [
+    { input: "139\n", output: "YES", explain: "Dữ liệu vào là 139. Làm đúng quy tắc với dữ liệu đã cho thì được YES. Kết quả cần in là YES." },
+    { input: "132\n", output: "NO", explain: "Dữ liệu vào là 132. Làm đúng quy tắc với dữ liệu đã cho thì được NO. Kết quả cần in là NO." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax);
+},
+  format: function (obj) {
+  return String(obj.n);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10)
+  };
+},
+  solve: function(o) {
+  const n = o.n;
+  let s = 0;
+  let i = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    s = String(n);
+    i = 1;
+    while ((i<(s).length)) {
+      if ((s[i]<=s[((i)-(1))])) {
+        return false;
+      }
+      i = ((i)+(1));
+    }
+    return true;
+  }
+  const __r = __chay();
+  return __r ? "YES" : "NO";
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin }, { n: limit.nmax }];
+},
+  dapAn: { python: "def solve(n):\n    s = str(n)\n    i = 1\n    while i < len(s):\n        if s[i] <= s[i - 1]:\n            return False\n        i = i + 1\n    return True\n\nn = int(input())\nket = solve(n)\nprint(\"YES\" if ket else \"NO\")" },
+  starter: "def solve(n):\n    return False\n\nn = int(input())\nket = solve(n)\nprint(\"YES\" if ket else \"NO\")",
+  idea: "So từng chữ với chữ liền trước.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "lechlien",
+  cat: "sohoc",
+  level: "tb",
+  rank: 14,
+  title: "LỆCH CHỮ LIỀN",
+  tep: "LECHLIEN",
+  story: "Sau tiết chào cờ, đội sao đỏ kéo ra bãi biển Xuân Thiều. Đạt cầm phấn, bắt đầu cộng độ lệch của các cặp chữ liền. Mỗi cặp chữ đứng cạnh nhau góp, và cô yêu cầu cả lớp nhắc lại thật chậm từng ý của quy tắc cho đến khi bạn nào cũng gật đầu. Lấy hiệu của từng cặp chữ liền nhau bỏ dấu rồi cộng các hiệu đó, cho đủ, thật kỹ, lần nữa, cho rõ ràng. Ví dụ số 3142 có các lệch 2 3 và 2 nên tổng. Giúp Đạt tìm tổng độ lệch của các cặp chữ số liền nhau.",
+  yeuCau: "Cộng các hiệu, lấy số lớn trừ số nhỏ, của từng cặp chữ số đứng cạnh nhau.",
+  inputSpec: "Dòng duy nhất ghi số nguyên n — số tự nhiên cần xét (10 ≤ n ≤ 999999).",
+  outputSpec: "In ra một số nguyên là kết quả cần tìm.",
+  gioiHan: "10 ≤ n ≤ 999999.",
+  rangBuoc: "Có 40% số test ứng với 10 ≤ n ≤ 9999; 60% số test còn lại ứng với 10 ≤ n ≤ 999999.",
+  kieu: "so",
+  subs: [
+    { percent: 40, note: "10 ≤ n ≤ 9999", limit: {"nmin": 10, "nmax": 9999} },
+    { percent: 60, note: "10 ≤ n ≤ 999999", limit: {"nmin": 10, "nmax": 999999} }
+  ],
+  examples: [
+    { input: "3142\n", output: "7", explain: "Dữ liệu vào là 3142. Làm đúng quy tắc với dữ liệu đã cho thì được 7. Kết quả cần in là 7." },
+    { input: "5826\n", output: "13", explain: "Dữ liệu vào là 5826. Làm đúng quy tắc với dữ liệu đã cho thì được 13. Kết quả cần in là 13." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax);
+},
+  format: function (obj) {
+  return String(obj.n);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10)
+  };
+},
+  solve: function(o) {
+  const n = o.n;
+  let s = 0;
+  let i = 0;
+  let t = 0;
+  let a = 0;
+  let b = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    s = String(n);
+    i = 1;
+    t = 0;
+    while ((i<(s).length)) {
+      a = (s[((i)-(1))]);
+      b = (s[i]);
+      if ((a>b)) {
+        t = ((t)+(((a)-(b))));
+      } else {
+        t = ((t)+(((b)-(a))));
+      }
+      i = ((i)+(1));
+    }
+    return t;
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin }, { n: limit.nmax }];
+},
+  dapAn: { python: "def solve(n):\n    s = str(n)\n    i = 1\n    t = 0\n    while i < len(s):\n        a = int(s[i - 1])\n        b = int(s[i])\n        if a > b:\n            t = t + (a - b)\n        else:\n            t = t + (b - a)\n        i = i + 1\n    return t\n\nn = int(input())\nprint(solve(n))" },
+  starter: "def solve(n):\n    return 0\n\nn = int(input())\nprint(solve(n))",
+  idea: "Cộng trị tuyệt đối của hiệu hai chữ liền.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "csle",
+  cat: "sohoc",
+  level: "tb",
+  rank: 15,
+  title: "VỊ TRÍ CHỮ LẺ",
+  tep: "CHULE",
+  story: "Hương đến đồi thông Hòa Bắc từ sớm, xếp sẵn đồ dùng. Khi câu lạc bộ tin học vào đủ, cả nhóm liệt kê vị trí các chữ số lẻ. Vị trí đếm từ 1 hôm nay, rồi cô đi tới từng bàn hỏi khẽ xem bạn nào còn vướng một chữ trong phần hướng dẫn. Đọc từ trái sang phải chữ số lẻ thì ghi vị trí của nó giữ, cho đủ, thật kỹ, lần nữa, cho rõ ràng. Ví dụ số 3142 có chữ lẻ ở vị trí 1 và 2. Cho biết các vị trí của chữ số lẻ, tính từ trái bắt đầu bằng 1.",
+  yeuCau: "Liệt kê vị trí các chữ số lẻ của n, tính từ trái sang phải và bắt đầu bằng 1.",
+  inputSpec: "Dòng duy nhất ghi số nguyên n — số tự nhiên cần xét (10 ≤ n ≤ 999999).",
+  outputSpec: "In các vị trí trên một dòng, vị trí tính từ 1 ở bên trái. Nếu không có chữ lẻ thì để dòng trống.",
+  gioiHan: "10 ≤ n ≤ 999999.",
+  rangBuoc: "Có 40% số test ứng với 10 ≤ n ≤ 9999; 60% số test còn lại ứng với 10 ≤ n ≤ 999999.",
+  kieu: "hang",
+  subs: [
+    { percent: 40, note: "10 ≤ n ≤ 9999", limit: {"nmin": 10, "nmax": 9999} },
+    { percent: 60, note: "10 ≤ n ≤ 999999", limit: {"nmin": 10, "nmax": 999999} }
+  ],
+  examples: [
+    { input: "3142\n", output: "1 2", explain: "Dữ liệu vào là 3142. Làm đúng quy tắc với dữ liệu đã cho thì được 1 2. Kết quả cần in là 1 2." },
+    { input: "2581\n", output: "2 4", explain: "Dữ liệu vào là 2581. Làm đúng quy tắc với dữ liệu đã cho thì được 2 4. Kết quả cần in là 2 4." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax);
+},
+  format: function (obj) {
+  return String(obj.n);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10)
+  };
+},
+  solve: function(o) {
+  const n = o.n;
+  let s = 0;
+  let out = 0;
+  let i = 0;
+  let d = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    s = String(n);
+    out = [];
+    i = 0;
+    while ((i<(s).length)) {
+      d = (s[i]);
+      if ((((d)%(2))===1)) {
+        out.push(((i)+(1)));
+      }
+      i = ((i)+(1));
+    }
+    return out;
+  }
+  const __r = __chay();
+  return __r.join(" ");
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin }, { n: limit.nmax }];
+},
+  dapAn: { python: "def solve(n):\n    s = str(n)\n    out = []\n    i = 0\n    while i < len(s):\n        d = int(s[i])\n        if d % 2 == 1:\n            out.append(i + 1)\n        i = i + 1\n    return out\n\nn = int(input())\nket = solve(n)\nprint(*ket)" },
+  starter: "def solve(n):\n    return [0]\n\nn = int(input())\nket = solve(n)\nprint(*ket)",
+  idea: "Ghi vị trí 1-based của từng chữ lẻ.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "uocntmax",
+  cat: "sohoc",
+  level: "nc",
+  rank: 9,
+  title: "THỪA SỐ LỚN",
+  tep: "UOCPTMAX",
+  story: "Trên bàn ở làng gốm Non Nước có một tờ giấy ghi quy tắc. Nam đọc to cho lớp 3/1 rồi cùng tìm thừa số nguyên tố lớn nhất. Thừa số nguyên tố là số nguyên tố, và cô hỏi lại vài bạn ở cuối lớp để chắc rằng quy tắc đã được nghe đủ và rõ. Chia dần n cho các số từ 2 trở đi nhớ số chia được số, cho đủ, thật kỹ, lần nữa, cho rõ ràng. Ví dụ số 12 bằng 2 nhân 2 nhân 3 nên thừa số lớn. Viết kết quả của thừa số nguyên tố lớn nhất của n.",
+  yeuCau: "Tìm thừa số nguyên tố lớn nhất của n.",
+  inputSpec: "Dòng duy nhất ghi số nguyên n — số tự nhiên lớn hơn 1 (6 ≤ n ≤ 1000000).",
+  outputSpec: "In ra một số nguyên là kết quả cần tìm.",
+  gioiHan: "6 ≤ n ≤ 1000000.",
+  rangBuoc: "Có 40% số test ứng với 6 ≤ n ≤ 500; 60% số test còn lại ứng với 6 ≤ n ≤ 1000000.",
+  kieu: "so",
+  subs: [
+    { percent: 40, note: "6 ≤ n ≤ 500", limit: {"nmin": 6, "nmax": 500} },
+    { percent: 60, note: "6 ≤ n ≤ 1000000", limit: {"nmin": 6, "nmax": 1000000} }
+  ],
+  examples: [
+    { input: "12\n", output: "3", explain: "Dữ liệu vào là 12. Làm đúng quy tắc với dữ liệu đã cho thì được 3. Kết quả cần in là 3." },
+    { input: "30\n", output: "5", explain: "Dữ liệu vào là 30. Làm đúng quy tắc với dữ liệu đã cho thì được 5. Kết quả cần in là 5." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax);
+},
+  format: function (obj) {
+  return String(obj.n);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10)
+  };
+},
+  solve: function(o) {
+  let n = o.n;
+  let ans = 0;
+  let p = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    ans = n;
+    p = 2;
+    while ((((p)*(p))<=n)) {
+      if ((((n)%(p))===0)) {
+        ans = p;
+        while ((((n)%(p))===0)) {
+          n = Math.floor((n)/(p));
+        }
+      }
+      p = ((p)+(1));
+    }
+    if ((n>1)) {
+      ans = n;
+    }
+    return ans;
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin }, { n: limit.nmax }];
+},
+  dapAn: { python: "def solve(n):\n    ans = n\n    p = 2\n    while p * p <= n:\n        if n % p == 0:\n            ans = p\n            while n % p == 0:\n                n = n // p\n        p = p + 1\n    if n > 1:\n        ans = n\n    return ans\n\nn = int(input())\nprint(solve(n))" },
+  starter: "def solve(n):\n    return 0\n\nn = int(input())\nprint(solve(n))",
+  idea: "Chia dần và giữ thừa số lớn nhất.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "boccs",
+  cat: "sohoc",
+  level: "nc",
+  rank: 10,
+  title: "BỎ HAI ĐẦU SỐ",
+  tep: "BOCCS",
+  story: "Buổi sinh hoạt ở xưởng đèn lồng vừa kết thúc. lớp 3/4 ở lại, nhờ Vy bỏ chữ số đầu và chữ số cuối. Chỉ giữ các chữ số nằm ở giữa, rồi cô giáo dừng bút nhìn khắp phòng và nhắc một lần nữa rằng phải làm đúng thứ tự đã nghe chứ không được nhảy cóc. Xóa chữ bên trái nhất và chữ bên phải nhất in đúng các chữ còn, cho đủ, thật kỹ, lần nữa, cho rõ ràng, theo đúng thứ tự. Ví dụ số 3142 bỏ hai đầu còn 14. Tìm giúp tổ xâu gồm các chữ số ở giữa.",
+  yeuCau: "Bỏ chữ số đầu tiên và chữ số cuối cùng của n. In các chữ số còn lại theo đúng thứ tự.",
+  inputSpec: "Dòng duy nhất ghi số nguyên n — số tự nhiên có ít nhất ba chữ số (100 ≤ n ≤ 999999).",
+  outputSpec: "In phần chữ số còn lại, không có dấu cách.",
+  gioiHan: "100 ≤ n ≤ 999999.",
+  rangBuoc: "Có 40% số test ứng với 100 ≤ n ≤ 9999; 60% số test còn lại ứng với 100 ≤ n ≤ 999999.",
+  kieu: "xau",
+  subs: [
+    { percent: 40, note: "100 ≤ n ≤ 9999", limit: {"nmin": 100, "nmax": 9999} },
+    { percent: 60, note: "100 ≤ n ≤ 999999", limit: {"nmin": 100, "nmax": 999999} }
+  ],
+  examples: [
+    { input: "3142\n", output: "14", explain: "Dữ liệu vào là 3142. Làm đúng quy tắc với dữ liệu đã cho thì được 14. Kết quả cần in là 14." },
+    { input: "5826\n", output: "82", explain: "Dữ liệu vào là 5826. Làm đúng quy tắc với dữ liệu đã cho thì được 82. Kết quả cần in là 82." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax);
+},
+  format: function (obj) {
+  return String(obj.n);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10)
+  };
+},
+  solve: function(o) {
+  const n = o.n;
+  let s = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    s = String(n);
+    return s.slice(1,(((s).length)-(1)));
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin }, { n: limit.nmax }];
+},
+  dapAn: { python: "def solve(n):\n    s = str(n)\n    return s[1:len(s) - 1]\n\nn = int(input())\nprint(solve(n))" },
+  starter: "def solve(n):\n    return \"\"\n\nn = int(input())\nprint(solve(n))",
+  idea: "Cắt chữ đầu và chữ cuối.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "boikhong",
+  cat: "chiahet",
+  level: "de",
+  rank: 13,
+  title: "BỘI TRỪ NHÓM",
+  tep: "BOIKHONG",
+  story: "Gió nhẹ ngoài sân cầu lông. Phong trải các mảnh giấy xuống đất và lớp 4/2 cùng đếm số chia hết cho k nhưng không. Số phải nằm từ 1 đến n, và cô đi một vòng xem bạn nào còn thắc mắc ở chỗ nào trong bài. Đi từ 1 đến n gặp số chia hết cho k thì xem tiếp, cho đủ, thật kỹ, lần nữa, cho rõ ràng, theo đúng thứ tự. Ví dụ từ 1 đến 24 có 6 số chia hết cho 3. Báo lại cho cô số lượng số từ 1 đến n chia hết cho k và không chia hết cho m.",
+  yeuCau: "Đếm các số từ 1 đến n chia hết cho k nhưng không chia hết cho m.",
+  inputSpec: "Dòng 1 ghi số nguyên n — mốc cuối (8 ≤ n ≤ 1000000). Dòng 2 ghi số nguyên k — bội cần đếm (2 ≤ k ≤ 30). Dòng 3 ghi số nguyên m — bội cần loại (2 ≤ m ≤ 30).",
+  outputSpec: "In ra một số nguyên là kết quả cần tìm.",
+  gioiHan: "8 ≤ n ≤ 1000000; 2 ≤ k ≤ 30; 2 ≤ m ≤ 30.",
+  rangBuoc: "Có 40% số test ứng với 8 ≤ n ≤ 80; 2 ≤ k ≤ 12; 2 ≤ m ≤ 12; 60% số test còn lại ứng với 8 ≤ n ≤ 1000000; 2 ≤ k ≤ 30; 2 ≤ m ≤ 30.",
+  kieu: "so",
+  subs: [
+    { percent: 40, note: "8 ≤ n ≤ 80; 2 ≤ k ≤ 12; 2 ≤ m ≤ 12", limit: {"nmin": 8, "nmax": 80, "kmin": 2, "kmax": 12, "mmin": 2, "mmax": 12} },
+    { percent: 60, note: "8 ≤ n ≤ 1000000; 2 ≤ k ≤ 30; 2 ≤ m ≤ 30", limit: {"nmin": 8, "nmax": 1000000, "kmin": 2, "kmax": 30, "mmin": 2, "mmax": 30} }
+  ],
+  examples: [
+    { input: "24\n3\n4\n", output: "6", explain: "Dữ liệu vào là 24 , 3 , 4. Làm đúng quy tắc với dữ liệu đã cho thì được 6. Kết quả cần in là 6." },
+    { input: "20\n3\n5\n", output: "5", explain: "Dữ liệu vào là 20 , 3 , 5. Làm đúng quy tắc với dữ liệu đã cho thì được 5. Kết quả cần in là 5." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax),
+    k: rng.int(limit.kmin, limit.kmax),
+    m: rng.int(limit.mmin, limit.mmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax) && SoanDe.soNguyen(obj.k, limit.kmin, limit.kmax) && SoanDe.soNguyen(obj.m, limit.mmin, limit.mmax);
+},
+  format: function (obj) {
+  return String(obj.n) + "\n" + String(obj.k) + "\n" + String(obj.m);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10),
+    k: parseInt(lines[1], 10),
+    m: parseInt(lines[2], 10)
+  };
+},
+  solve: function(o) {
+  const n = o.n;
+  const k = o.k;
+  const m = o.m;
+  let d = 0;
+  let i = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    d = 0;
+    i = 1;
+    while ((i<=n)) {
+      if ((((i)%(k))===0)) {
+        if ((((i)%(m))!==0)) {
+          d = ((d)+(1));
+        }
+      }
+      i = ((i)+(1));
+    }
+    return d;
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin, k: limit.kmin, m: limit.mmin }, { n: limit.nmax, k: limit.kmax, m: limit.mmax }];
+},
+  dapAn: { python: "def solve(n, k, m):\n    d = 0\n    i = 1\n    while i <= n:\n        if i % k == 0:\n            if i % m != 0:\n                d = d + 1\n        i = i + 1\n    return d\n\nn = int(input())\nk = int(input())\nm = int(input())\nprint(solve(n, k, m))" },
+  starter: "def solve(n, k, m):\n    return 0\n\nn = int(input())\nk = int(input())\nm = int(input())\nprint(solve(n, k, m))",
+  idea: "Đếm i chia hết cho k và không chia hết cho m.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "tongle",
+  cat: "chiahet",
+  level: "de",
+  rank: 14,
+  title: "TỔNG PHẦN LẺ",
+  tep: "TONGLE",
+  story: "Trong bể bơi thiếu nhi, tiếng cười còn vang. Quỳnh vỗ tay ra hiệu, lớp 4/5 bắt đầu cộng phần lẻ còn lại của từng số. Cứ chia hết cho 2 thì bỏ bớt, và cô yêu cầu cả lớp nhắc lại thật chậm từng ý của quy tắc cho đến khi bạn nào cũng gật đầu. Với mỗi số từ 1 đến n chia đôi chừng nào còn chẵn rồi cộng, cho đủ, thật kỹ, lần nữa, cho rõ ràng. Ví dụ từ 1 đến 8 các phần lẻ là 1 1 3 1. Lập kết quả cho tổng phần lẻ của mọi số từ 1 đến n.",
+  yeuCau: "Với mỗi số từ 1 đến n, chia cho 2 cho đến khi ra số lẻ. Cộng các số lẻ đó.",
+  inputSpec: "Dòng duy nhất ghi số nguyên n — mốc cuối (4 ≤ n ≤ 100000).",
+  outputSpec: "In ra một số nguyên là kết quả cần tìm.",
+  gioiHan: "4 ≤ n ≤ 100000.",
+  rangBuoc: "Có 40% số test ứng với 4 ≤ n ≤ 80; 60% số test còn lại ứng với 4 ≤ n ≤ 100000.",
+  kieu: "so",
+  subs: [
+    { percent: 40, note: "4 ≤ n ≤ 80", limit: {"nmin": 4, "nmax": 80} },
+    { percent: 60, note: "4 ≤ n ≤ 100000", limit: {"nmin": 4, "nmax": 100000} }
+  ],
+  examples: [
+    { input: "8\n", output: "22", explain: "Dữ liệu vào là 8. Làm đúng quy tắc với dữ liệu đã cho thì được 22. Kết quả cần in là 22." },
+    { input: "10\n", output: "36", explain: "Dữ liệu vào là 10. Làm đúng quy tắc với dữ liệu đã cho thì được 36. Kết quả cần in là 36." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax);
+},
+  format: function (obj) {
+  return String(obj.n);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10)
+  };
+},
+  solve: function(o) {
+  const n = o.n;
+  let hai = 0;
+  let s = 0;
+  let i = 0;
+  let x = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    hai = 2;
+    s = 0;
+    i = 1;
+    while ((i<=n)) {
+      x = i;
+      while ((((x)%(hai))===0)) {
+        x = Math.floor((x)/(hai));
+      }
+      s = ((s)+(x));
+      i = ((i)+(1));
+    }
+    return s;
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin }, { n: limit.nmax }];
+},
+  dapAn: { python: "def solve(n):\n    hai = 2\n    s = 0\n    i = 1\n    while i <= n:\n        x = i\n        while x % hai == 0:\n            x = x // hai\n        s = s + x\n        i = i + 1\n    return s\n\nn = int(input())\nprint(solve(n))" },
+  starter: "def solve(n):\n    return 0\n\nn = int(input())\nprint(solve(n))",
+  idea: "Bỏ hết thừa số 2 của từng số rồi cộng.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "demuocden",
+  cat: "chiahet",
+  level: "de",
+  rank: 15,
+  title: "ƯỚC KHÔNG VƯỢT",
+  tep: "UOCDEM",
+  story: "Thầy tổng phụ trách ghé nhà thi đấu quận đúng lúc lớp 5/1 đang rối. Thầy nhờ Bảo đếm ước của n mà không vượt quá. Chỉ những ước từ 1 đến k mới, rồi cô đi tới từng bàn hỏi khẽ xem bạn nào còn vướng một chữ trong phần hướng dẫn. Đi từ 1 đến k gặp số chia hết n thì đếm thêm một, cho đủ, thật kỹ, lần nữa, cho rõ ràng, theo đúng thứ tự. Ví dụ các ước của 12 không vượt 5 là 1 2 3. Xác định giúp các bạn số ước dương của n không vượt quá k.",
+  yeuCau: "Đếm số ước dương của n mà không lớn hơn k.",
+  inputSpec: "Dòng 1 ghi số nguyên n — số cần lấy ước (6 ≤ n ≤ 1000000). Dòng 2 ghi số nguyên k — mốc lớn nhất của ước (2 ≤ k ≤ 1000000).",
+  outputSpec: "In ra một số nguyên là kết quả cần tìm.",
+  gioiHan: "6 ≤ n ≤ 1000000; 2 ≤ k ≤ 1000000.",
+  rangBuoc: "Có 40% số test ứng với 6 ≤ n ≤ 200; 2 ≤ k ≤ 40; 60% số test còn lại ứng với 6 ≤ n ≤ 1000000; 2 ≤ k ≤ 1000000.",
+  kieu: "so",
+  subs: [
+    { percent: 40, note: "6 ≤ n ≤ 200; 2 ≤ k ≤ 40", limit: {"nmin": 6, "nmax": 200, "kmin": 2, "kmax": 40} },
+    { percent: 60, note: "6 ≤ n ≤ 1000000; 2 ≤ k ≤ 1000000", limit: {"nmin": 6, "nmax": 1000000, "kmin": 2, "kmax": 1000000} }
+  ],
+  examples: [
+    { input: "12\n5\n", output: "4", explain: "Dữ liệu vào là 12 , 5. Làm đúng quy tắc với dữ liệu đã cho thì được 4. Kết quả cần in là 4." },
+    { input: "30\n7\n", output: "5", explain: "Dữ liệu vào là 30 , 7. Làm đúng quy tắc với dữ liệu đã cho thì được 5. Kết quả cần in là 5." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax),
+    k: rng.int(limit.kmin, limit.kmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax) && SoanDe.soNguyen(obj.k, limit.kmin, limit.kmax);
+},
+  format: function (obj) {
+  return String(obj.n) + "\n" + String(obj.k);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10),
+    k: parseInt(lines[1], 10)
+  };
+},
+  solve: function(o) {
+  const n = o.n;
+  const k = o.k;
+  let d = 0;
+  let i = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    d = 0;
+    i = 1;
+    while ((i<=k)) {
+      if ((((n)%(i))===0)) {
+        d = ((d)+(1));
+      }
+      i = ((i)+(1));
+    }
+    return d;
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin, k: limit.kmin }, { n: limit.nmax, k: limit.kmax }];
+},
+  dapAn: { python: "def solve(n, k):\n    d = 0\n    i = 1\n    while i <= k:\n        if n % i == 0:\n            d = d + 1\n        i = i + 1\n    return d\n\nn = int(input())\nk = int(input())\nprint(solve(n, k))" },
+  starter: "def solve(n, k):\n    return 0\n\nn = int(input())\nk = int(input())\nprint(solve(n, k))",
+  idea: "Đếm i từ 1 đến k nếu i chia hết n.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "tichuocle",
+  cat: "chiahet",
+  level: "tb",
+  rank: 13,
+  title: "TÍCH ƯỚC LẺ",
+  tep: "TICHUOCL",
+  story: "Cuối buổi ở thư viện lưu động, lớp 5/2 còn một việc chưa xong. Trang ngồi xuống và nhân các ước lẻ của n. Ước chẵn bị bỏ qua hôm nay, và cô yêu cầu cả lớp nhắc lại thật chậm từng ý của quy tắc cho đến khi bạn nào cũng gật đầu. Xét mọi số từ 1 đến n ước nào lẻ thì nhân vào kết quả, cho đủ, thật kỹ, lần nữa, cho rõ ràng. Ví dụ số 15 có ước lẻ 1 3 5 và 15 tích. Đưa ra tích các ước dương lẻ của n.",
+  yeuCau: "Tính tích các ước dương lẻ của n.",
+  inputSpec: "Dòng duy nhất ghi số nguyên n — số tự nhiên cần xét (6 ≤ n ≤ 80).",
+  outputSpec: "In ra một số nguyên là kết quả cần tìm.",
+  gioiHan: "6 ≤ n ≤ 80.",
+  rangBuoc: "Có 40% số test ứng với 6 ≤ n ≤ 40; 60% số test còn lại ứng với 6 ≤ n ≤ 80.",
+  kieu: "so",
+  subs: [
+    { percent: 40, note: "6 ≤ n ≤ 40", limit: {"nmin": 6, "nmax": 40} },
+    { percent: 60, note: "6 ≤ n ≤ 80", limit: {"nmin": 6, "nmax": 80} }
+  ],
+  examples: [
+    { input: "15\n", output: "225", explain: "Dữ liệu vào là 15. Làm đúng quy tắc với dữ liệu đã cho thì được 225. Kết quả cần in là 225." },
+    { input: "21\n", output: "441", explain: "Dữ liệu vào là 21. Làm đúng quy tắc với dữ liệu đã cho thì được 441. Kết quả cần in là 441." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax);
+},
+  format: function (obj) {
+  return String(obj.n);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10)
+  };
+},
+  solve: function(o) {
+  const n = o.n;
+  let t = 0;
+  let i = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    t = 1;
+    i = 1;
+    while ((i<=n)) {
+      if ((((n)%(i))===0)) {
+        if ((((i)%(2))===1)) {
+          t = ((t)*(i));
+        }
+      }
+      i = ((i)+(1));
+    }
+    return t;
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin }, { n: limit.nmax }];
+},
+  dapAn: { python: "def solve(n):\n    t = 1\n    i = 1\n    while i <= n:\n        if n % i == 0:\n            if i % 2 == 1:\n                t = t * i\n        i = i + 1\n    return t\n\nn = int(input())\nprint(solve(n))" },
+  starter: "def solve(n):\n    return 0\n\nn = int(input())\nprint(solve(n))",
+  idea: "Nhân các ước lẻ.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "lechuoc",
+  cat: "chiahet",
+  level: "tb",
+  rank: 14,
+  title: "KHE ƯỚC NHỎ",
+  tep: "LECHUOC",
+  story: "lớp 5/3 tổ chức trò chơi nhỏ tại sân đình làng. Phần của Huy là tìm khoảng cách nhỏ nhất giữa hai ước. Các ước được xếp từ nhỏ đến lớn, nên thầy ngồi xuống cạnh bàn đầu và đọc lại quy tắc bằng giọng chậm để từng số trong bài được nghe cho thật rõ ràng. Lấy lần lượt các ước trừ ước vừa gặp cho ước đứng ngay trước giữ, cho đủ, thật kỹ, lần nữa, cho rõ ràng. Ví dụ ước của 15 là 1 3 5 và 15 khe nhỏ nhất. Hãy tính hiệu nhỏ nhất giữa hai ước dương đứng liền.",
+  yeuCau: "Tìm hiệu nhỏ nhất giữa hai ước dương đứng liền nhau của n, khi các ước được xếp tăng dần.",
+  inputSpec: "Dòng duy nhất ghi số nguyên n — số tự nhiên cần xét (6 ≤ n ≤ 20000).",
+  outputSpec: "In ra một số nguyên là kết quả cần tìm.",
+  gioiHan: "6 ≤ n ≤ 20000.",
+  rangBuoc: "Có 40% số test ứng với 6 ≤ n ≤ 80; 60% số test còn lại ứng với 6 ≤ n ≤ 20000.",
+  kieu: "so",
+  subs: [
+    { percent: 40, note: "6 ≤ n ≤ 80", limit: {"nmin": 6, "nmax": 80} },
+    { percent: 60, note: "6 ≤ n ≤ 20000", limit: {"nmin": 6, "nmax": 20000} }
+  ],
+  examples: [
+    { input: "15\n", output: "2", explain: "Dữ liệu vào là 15. Làm đúng quy tắc với dữ liệu đã cho thì được 2. Kết quả cần in là 2." },
+    { input: "25\n", output: "4", explain: "Dữ liệu vào là 25. Làm đúng quy tắc với dữ liệu đã cho thì được 4. Kết quả cần in là 4." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax);
+},
+  format: function (obj) {
+  return String(obj.n);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10)
+  };
+},
+  solve: function(o) {
+  const n = o.n;
+  let truoc = 0;
+  let hep = 0;
+  let i = 0;
+  let khe = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    truoc = 1;
+    hep = n;
+    i = 2;
+    while ((i<=n)) {
+      if ((((n)%(i))===0)) {
+        khe = ((i)-(truoc));
+        if ((khe<hep)) {
+          hep = khe;
+        }
+        truoc = i;
+      }
+      i = ((i)+(1));
+    }
+    return hep;
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin }, { n: limit.nmax }];
+},
+  dapAn: { python: "def solve(n):\n    truoc = 1\n    hep = n\n    i = 2\n    while i <= n:\n        if n % i == 0:\n            khe = i - truoc\n            if khe < hep:\n                hep = khe\n            truoc = i\n        i = i + 1\n    return hep\n\nn = int(input())\nprint(solve(n))" },
+  starter: "def solve(n):\n    return 0\n\nn = int(input())\nprint(solve(n))",
+  idea: "Giữ khe nhỏ nhất giữa các ước liên tiếp.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "buocchia",
+  cat: "chiahet",
+  level: "tb",
+  rank: 15,
+  title: "CHIA HẾT DẦN",
+  tep: "BUOCCHIA",
+  story: "Một hộp đồ được chuyển tới phòng thí nghiệm nhỏ. Ngọc mở nắp, mời tổ trực nhật cùng đếm số lần chia hết cho k. Mỗi lần chia được thì tiếp tục, và không ai mở vở tính vội khi cô còn đang giải thích điều kiện của bài hôm nay. Còn chia hết cho k thì chia và đếm một lần dừng khi không còn, cho đủ, thật kỹ, lần nữa, cho rõ ràng. Ví dụ 81 chia cho 3 đi qua 27 9 3 rồi 1 hết. Các bạn cần tìm số lần chia n cho k cho đến khi không còn chia hết.",
+  yeuCau: "Còn chia hết cho k thì thay n bằng thương và đếm một lần. In số lần chia được.",
+  inputSpec: "Dòng 1 ghi số nguyên n — số ban đầu (6 ≤ n ≤ 1000000). Dòng 2 ghi số nguyên k — số dùng để chia (2 ≤ k ≤ 20).",
+  outputSpec: "In ra một số nguyên là kết quả cần tìm.",
+  gioiHan: "6 ≤ n ≤ 1000000; 2 ≤ k ≤ 20.",
+  rangBuoc: "Có 40% số test ứng với 6 ≤ n ≤ 500; 2 ≤ k ≤ 9; 60% số test còn lại ứng với 6 ≤ n ≤ 1000000; 2 ≤ k ≤ 20.",
+  kieu: "so",
+  subs: [
+    { percent: 40, note: "6 ≤ n ≤ 500; 2 ≤ k ≤ 9", limit: {"nmin": 6, "nmax": 500, "kmin": 2, "kmax": 9} },
+    { percent: 60, note: "6 ≤ n ≤ 1000000; 2 ≤ k ≤ 20", limit: {"nmin": 6, "nmax": 1000000, "kmin": 2, "kmax": 20} }
+  ],
+  examples: [
+    { input: "81\n3\n", output: "4", explain: "Dữ liệu vào là 81 , 3. Làm đúng quy tắc với dữ liệu đã cho thì được 4. Kết quả cần in là 4." },
+    { input: "64\n4\n", output: "3", explain: "Dữ liệu vào là 64 , 4. Làm đúng quy tắc với dữ liệu đã cho thì được 3. Kết quả cần in là 3." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax),
+    k: rng.int(limit.kmin, limit.kmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax) && SoanDe.soNguyen(obj.k, limit.kmin, limit.kmax);
+},
+  format: function (obj) {
+  return String(obj.n) + "\n" + String(obj.k);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10),
+    k: parseInt(lines[1], 10)
+  };
+},
+  solve: function(o) {
+  let n = o.n;
+  const k = o.k;
+  let d = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    d = 0;
+    while ((((n)%(k))===0)) {
+      n = Math.floor((n)/(k));
+      d = ((d)+(1));
+    }
+    return d;
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin, k: limit.kmin }, { n: limit.nmax, k: limit.kmax }];
+},
+  dapAn: { python: "def solve(n, k):\n    d = 0\n    while n % k == 0:\n        n = n // k\n        d = d + 1\n    return d\n\nn = int(input())\nk = int(input())\nprint(solve(n, k))" },
+  starter: "def solve(n, k):\n    return 0\n\nn = int(input())\nk = int(input())\nprint(solve(n, k))",
+  idea: "Chia cho k chừng nào còn chia hết.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "tongnt",
+  cat: "chiahet",
+  level: "nc",
+  rank: 9,
+  title: "TỔNG THỪA SỐ",
+  tep: "TONGNT",
+  story: "Trên sân khấu vườn dừa ngoại thành, đội sao đỏ đang tập một tiết mục. Long phụ trách cộng các thừa số nguyên tố khác nhau. Thừa số lặp chỉ được cộng một lần, nên thầy cho thêm một phút yên lặng để mỗi bạn tự nhẩm lại quy tắc vừa được nghe. Tách n thành các thừa số nguyên tố mỗi số khác nhau chỉ cộng, cho đủ, thật kỹ, lần nữa, cho rõ ràng, theo đúng thứ tự. Ví dụ số 12 có thừa số khác nhau 2 và 3 tổng. Cô nhờ cả lớp xác định tổng các thừa số nguyên tố khác nhau của n.",
+  yeuCau: "Tính tổng các thừa số nguyên tố khác nhau của n. Thừa số lặp chỉ tính một lần.",
+  inputSpec: "Dòng duy nhất ghi số nguyên n — số tự nhiên lớn hơn 1 (6 ≤ n ≤ 1000000).",
+  outputSpec: "In ra một số nguyên là kết quả cần tìm.",
+  gioiHan: "6 ≤ n ≤ 1000000.",
+  rangBuoc: "Có 40% số test ứng với 6 ≤ n ≤ 500; 60% số test còn lại ứng với 6 ≤ n ≤ 1000000.",
+  kieu: "so",
+  subs: [
+    { percent: 40, note: "6 ≤ n ≤ 500", limit: {"nmin": 6, "nmax": 500} },
+    { percent: 60, note: "6 ≤ n ≤ 1000000", limit: {"nmin": 6, "nmax": 1000000} }
+  ],
+  examples: [
+    { input: "12\n", output: "5", explain: "Dữ liệu vào là 12. Làm đúng quy tắc với dữ liệu đã cho thì được 5. Kết quả cần in là 5." },
+    { input: "30\n", output: "10", explain: "Dữ liệu vào là 30. Làm đúng quy tắc với dữ liệu đã cho thì được 10. Kết quả cần in là 10." },
+  ],
+  gen: function (rng, limit) {
+  return {
+    n: rng.int(limit.nmin, limit.nmax)
+  };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.n, limit.nmin, limit.nmax);
+},
+  format: function (obj) {
+  return String(obj.n);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    n: parseInt(lines[0], 10)
+  };
+},
+  solve: function(o) {
+  let n = o.n;
+  let s = 0;
+  let p = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    s = 0;
+    p = 2;
+    while ((((p)*(p))<=n)) {
+      if ((((n)%(p))===0)) {
+        s = ((s)+(p));
+        while ((((n)%(p))===0)) {
+          n = Math.floor((n)/(p));
+        }
+      }
+      p = ((p)+(1));
+    }
+    if ((n>1)) {
+      s = ((s)+(n));
+    }
+    return s;
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ n: limit.nmin }, { n: limit.nmax }];
+},
+  dapAn: { python: "def solve(n):\n    s = 0\n    p = 2\n    while p * p <= n:\n        if n % p == 0:\n            s = s + p\n            while n % p == 0:\n                n = n // p\n        p = p + 1\n    if n > 1:\n        s = s + n\n    return s\n\nn = int(input())\nprint(solve(n))" },
+  starter: "def solve(n):\n    return 0\n\nn = int(input())\nprint(solve(n))",
+  idea: "Cộng mỗi thừa số nguyên tố đúng một lần.",
+  choAm: false
+});
+
+SoanDe.dangKyBai({
+  id: "boiday",
+  cat: "chiahet",
+  level: "nc",
+  rank: 10,
+  title: "BỘI CỦA CẢ ĐOẠN",
+  tep: "BOIDAY",
+  story: "Mưa lất phất ngoài cửa, câu lạc bộ tin học ở lại bến xe buýt trường. Mai đề nghị cả lớp tìm bội chung nhỏ nhất của cả. Đoạn gồm mọi số nguyên từ a, và cô yêu cầu cả lớp nhắc lại thật chậm từng ý của quy tắc cho đến khi bạn nào cũng gật đầu. Ghép dần từng số trong đoạn giữ bội chung nhỏ nhất của các số đã, cho đủ, thật kỹ, lần nữa, cho rõ ràng. Ví dụ từ 3 đến 6 thì bội chung nhỏ nhất là 60. In ra bội chung nhỏ nhất của mọi số từ a đến b.",
+  yeuCau: "Tìm bội chung dương nhỏ nhất của tất cả các số nguyên từ a đến b. Biết a không lớn hơn b.",
+  inputSpec: "Dòng 1 ghi số nguyên a — đầu đoạn (2 ≤ a ≤ 12). Dòng 2 ghi số nguyên b — cuối đoạn (2 ≤ b ≤ 22).",
+  outputSpec: "In ra một số nguyên là kết quả cần tìm.",
+  gioiHan: "2 ≤ a ≤ 12; 2 ≤ b ≤ 22.",
+  rangBuoc: "Có 40% số test ứng với 2 ≤ a ≤ 8; 2 ≤ b ≤ 12; 60% số test còn lại ứng với 2 ≤ a ≤ 12; 2 ≤ b ≤ 22.",
+  kieu: "so",
+  subs: [
+    { percent: 40, note: "2 ≤ a ≤ 8; 2 ≤ b ≤ 12", limit: {"amin": 2, "amax": 8, "bmin": 2, "bmax": 12} },
+    { percent: 60, note: "2 ≤ a ≤ 12; 2 ≤ b ≤ 22", limit: {"amin": 2, "amax": 12, "bmin": 2, "bmax": 22} }
+  ],
+  examples: [
+    { input: "3\n6\n", output: "60", explain: "Dữ liệu vào là 3 , 6. Làm đúng quy tắc với dữ liệu đã cho thì được 60. Kết quả cần in là 60." },
+    { input: "4\n8\n", output: "840", explain: "Dữ liệu vào là 4 , 8. Làm đúng quy tắc với dữ liệu đã cho thì được 840. Kết quả cần in là 840." },
+  ],
+  gen: function (rng, limit) {
+  var a = rng.int(limit.amin, limit.amax);
+  var lo = a;
+  if (lo < limit.bmin) lo = limit.bmin;
+  var b = rng.int(lo, limit.bmax);
+  return { a: a, b: b };
+},
+  check: function (obj, limit) {
+  return SoanDe.soNguyen(obj.a, limit.amin, limit.amax) && SoanDe.soNguyen(obj.b, limit.bmin, limit.bmax) && obj.a <= obj.b;
+},
+  format: function (obj) {
+  return String(obj.a) + "\n" + String(obj.b);
+},
+  parse: function (text) {
+  var lines = String(text).trim().split(/\n/);
+  return {
+    a: parseInt(lines[0], 10),
+    b: parseInt(lines[1], 10)
+  };
+},
+  solve: function(o) {
+  const a = o.a;
+  const b = o.b;
+  let m = 0;
+  let x = 0;
+  let u = 0;
+  let v = 0;
+  let r = 0;
+  let __i2 = 0, __i3 = 0, __i4 = 0, __i5 = 0, __i6 = 0, __i7 = 0;
+  function __chay() {
+    m = a;
+    x = ((a)+(1));
+    while ((x<=b)) {
+      u = m;
+      v = x;
+      while ((v>0)) {
+        r = ((u)%(v));
+        u = v;
+        v = r;
+      }
+      m = ((Math.floor((m)/(u)))*(x));
+      x = ((x)+(1));
+    }
+    return m;
+  }
+  const __r = __chay();
+  return String(__r);
+},
+  edges: function (limit) {
+  return [{ a: limit.amin, b: limit.bmin }, { a: limit.amax, b: limit.bmax }];
+},
+  dapAn: { python: "def solve(a, b):\n    m = a\n    x = a + 1\n    while x <= b:\n        u = m\n        v = x\n        while v > 0:\n            r = u % v\n            u = v\n            v = r\n        m = m // u * x\n        x = x + 1\n    return m\n\na = int(input())\nb = int(input())\nprint(solve(a, b))" },
+  starter: "def solve(a, b):\n    return 0\n\na = int(input())\nb = int(input())\nprint(solve(a, b))",
+  idea: "Lần lượt lấy bội chung với từng số trong đoạn.",
+  choAm: false
+});
+
